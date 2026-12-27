@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';"
+    >
+    <meta
+      name="description"
+      content="Minimalist serverless notepad and checklist that compresses the entire state into the URL hash using LZString. No database, no login, zero tracking."
+    >
+    <meta name="color-scheme" content="light dark">
+    <title>Hashpad — Serverless Note &amp; Checklist</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="styles.css">
+    <script defer src="vendor/lz-string.min.js"></script>
+    <script defer src="state.js"></script>
+    <script defer src="markdown.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <a href="./" class="brand" id="brandLink" aria-label="Hashpad home">
+          <svg class="brand-mark" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+            <rect width="24" height="24" rx="6" fill="currentColor"></rect>
+            <path
+              d="M9.5 6.2L7.7 17.8M16.3 6.2l-1.8 11.6M6.5 9.8h11.6M5.8 14.2h11.6"
+              stroke="var(--sheet)"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            ></path>
+          </svg>
+          <span class="brand-name">Hashpad</span>
+        </a>
+
+        <div class="segmented" role="tablist" aria-label="Document mode">
+          <button
+            type="button"
+            class="seg-btn is-active"
+            role="tab"
+            id="modeChecklistBtn"
+            aria-selected="true"
+            aria-controls="checklistPane"
+            data-mode="checklist"
+          >
+            Checklist
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            role="tab"
+            id="modeNoteBtn"
+            aria-selected="false"
+            aria-controls="notePane"
+            data-mode="note"
+          >
+            Note
+          </button>
+        </div>
+
+        <div class="topbar-actions">
+          <button
+            type="button"
+            class="icon-btn"
+            id="themeBtn"
+            title="Toggle light/dark theme"
+            aria-label="Toggle light/dark theme"
+          >
+            <svg class="icon-sun" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </button>
+
+          <div class="menu-wrap">
+            <button
+              type="button"
+              class="icon-btn"
+              id="moreBtn"
+              title="More actions"
+              aria-label="More actions"
+              aria-haspopup="menu"
+              aria-expanded="false"
+              aria-controls="moreMenu"
+            >
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                <circle cx="5" cy="12" r="1.75"></circle>
+                <circle cx="12" cy="12" r="1.75"></circle>
+                <circle cx="19" cy="12" r="1.75"></circle>
+              </svg>
+            </button>
+            <div class="menu" id="moreMenu" role="menu" hidden>
+              <button type="button" class="menu-item" role="menuitem" id="newBtn">New blank pad</button>
+              <button type="button" class="menu-item" role="menuitem" id="sampleBtn">Load example</button>
+              <div class="menu-divider" role="separator"></div>
+              <button type="button" class="menu-item" role="menuitem" id="copyMdBtn">Copy as Markdown</button>
+              <button type="button" class="menu-item" role="menuitem" id="copyTxtBtn">Copy as plain text</button>
+              <button type="button" class="menu-item" role="menuitem" id="downloadBtn">Download .md file</button>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="primary-btn"
+            id="copyLinkBtn"
+            title="Copy shareable URL (Ctrl/Cmd+Shift+C)"
+          >
+            <svg class="btn-icon icon-link" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path>
+            </svg>
+            <svg class="btn-icon icon-check" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span id="copyLinkLabel">Copy link</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="page">
+      <div class="alert-banner" id="errorBanner" role="alert" hidden>
+        <div class="alert-body">
+          <strong class="alert-title">Could not load link</strong>
+          <p class="alert-text" id="errorBannerText"></p>
+        </div>
+        <button type="button" class="ghost-btn" id="dismissErrorBtn">Start fresh</button>
+      </div>
+
+      <article class="sheet">
+        <div class="sheet-header">
+          <label class="sr-only" for="titleInput">Title</label>
+          <input
+            type="text"
+            id="titleInput"
+            class="title-input"
+            placeholder="Untitled checklist"
+            autocomplete="off"
+            spellcheck="true"
+          >
+
+          <div class="meta-bar" id="checklistMeta">
+            <div class="meta-left">
+              <span id="progressText" class="meta-stat">0 items</span>
+              <div class="progress-track" aria-hidden="true">
+                <div class="progress-fill" id="progressFill"></div>
+              </div>
+            </div>
+            <div class="meta-actions">
+              <button type="button" class="text-btn" id="toggleAllBtn" hidden>Check all</button>
+              <button type="button" class="text-btn" id="clearDoneBtn" hidden>Clear done</button>
+            </div>
+          </div>
+
+          <div class="meta-bar" id="noteMeta" hidden>
+            <span id="noteStatsText" class="meta-stat">0 words · 0 chars</span>
+            <div class="note-view-toggle" role="group" aria-label="Note view mode">
+              <button type="button" class="mini-btn is-active" id="noteWriteBtn" aria-pressed="true">Write</button>
+              <button type="button" class="mini-btn" id="notePreviewBtn" aria-pressed="false">Preview</button>
+            </div>
+          </div>
+        </div>
+
+        <section id="checklistPane" role="tabpanel" aria-labelledby="modeChecklistBtn">
+          <ul class="checklist" id="checklistList" aria-label="Checklist items"></ul>
+          <button type="button" class="add-row-btn" id="addItemBtn">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"></path>
+            </svg>
+            <span>Add item</span>
+          </button>
+        </section>
+
+        <section id="notePane" role="tabpanel" aria-labelledby="modeNoteBtn" hidden>
+          <label class="sr-only" for="noteInput">Note body</label>
+          <textarea
+            id="noteInput"
+            class="note-input"
+            placeholder="Start typing a note… Markdown works in Preview."
+            spellcheck="true"
+          ></textarea>
+          <div id="notePreview" class="md-preview" hidden></div>
+        </section>
+
+        <div class="empty-hint" id="emptyHint">
+          <span>Everything saves directly into your URL.</span>
+          <button type="button" class="link-btn" id="tryExampleBtn">Try an example</button>
+        </div>
+      </article>
+
+      <footer class="status-footer">
+        <div class="status-row">
+          <div class="meter-group">
+            <div class="meter-track" aria-hidden="true">
+              <div class="meter-fill" id="urlMeterFill" data-level="safe"></div>
+            </div>
+            <span class="meter-label" id="urlSizeText">Clean URL · Ready to type</span>
+          </div>
+
+          <button
+            type="button"
+            class="text-btn inspect-toggle"
+            id="inspectBtn"
+            aria-expanded="false"
+            aria-controls="inspectPanel"
+          >
+            Inspect hash
+          </button>
+        </div>
+
+        <div class="inspect-panel" id="inspectPanel" hidden>
+          <dl class="stats-grid">
+            <div>
+              <dt>Format</dt>
+              <dd id="statVersion">v1 · LZString</dd>
+            </div>
+            <div>
+              <dt>Raw JSON</dt>
+              <dd id="statRawBytes">0 B</dd>
+            </div>
+            <div>
+              <dt>Hash size</dt>
+              <dd id="statHashChars">0 chars</dd>
+            </div>
+            <div>
+              <dt>Compression</dt>
+              <dd id="statSavings">—</dd>
+            </div>
+          </dl>
+          <p class="inspect-note" id="statHealthNote">
+            URLs under 2,000 characters work reliably across browsers, messengers, and email clients.
+          </p>
+          <pre class="hash-preview" id="hashPreview">(empty — URL hash stays clean until you add content)</pre>
+        </div>
+
+        <p class="privacy-line">
+          100% client-side · Zero database · Editing creates a new link without changing the original
+        </p>
+      </footer>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+      <span id="toastText"></span>
+      <button type="button" class="toast-undo" id="toastUndoBtn" hidden>Undo</button>
+    </div>
+
+    <div class="sr-only" id="liveAnnouncer" aria-live="polite"></div>
+  </body>
+</html>

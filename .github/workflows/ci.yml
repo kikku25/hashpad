@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node-version: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Verify zero-CDN static shell
+        run: |
+          node -e "
+            const fs = require('fs');
+            const html = fs.readFileSync('index.html', 'utf8');
+            if (/https?:\/\//i.test(html)) {
+              console.error('Unexpected external URL in index.html');
+              process.exit(1);
+            }
+            for (const file of ['theme.js', 'styles.css', 'vendor/lz-string.min.js', 'state.js', 'markdown.js', 'app.js', 'favicon.svg']) {
+              if (!fs.existsSync(file)) {
+                console.error('Missing required asset:', file);
+                process.exit(1);
+              }
+            }
+          "
