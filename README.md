@@ -1,6 +1,11 @@
 # Hashpad
 
+[![CI](https://github.com/kikku25/hashpad/actions/workflows/ci.yml/badge.svg)](https://github.com/kikku25/hashpad/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 > A minimalist notepad and checklist that compresses the entire state directly into the URL hash using [LZString](https://github.com/pieroxy/lz-string).
+
+**Live demo:** <https://kikku25.github.io/hashpad/>
 
 Anyone who opens your link sees the exact same note or checklist — **no database, no login, no cookies, no trackers, and zero hosting cost.**
 
@@ -44,6 +49,9 @@ Because URL fragments (`#...`) are **never sent to the server** in HTTP requests
 No `npm install` or build step required.
 
 ```bash
+git clone https://github.com/kikku25/hashpad.git
+cd hashpad
+
 # Option 1: open directly in your browser
 open index.html   # or double-click index.html
 
@@ -61,10 +69,10 @@ npm test
 
 ## Deploy to GitHub Pages (Zero Cost)
 
-1. Push this repository to GitHub with default branch `main`.
+1. Push `main` to [`kikku25/hashpad`](https://github.com/kikku25/hashpad).
 2. Go to **Settings → Pages → Build and deployment**.
 3. Set **Source** to **GitHub Actions**.
-4. The included [`.github/workflows/pages.yml`](.github/workflows/pages.yml) deploys the static files automatically on every push to `main`.
+4. The included [`.github/workflows/pages.yml`](.github/workflows/pages.yml) deploys automatically to <https://kikku25.github.io/hashpad/> on every push to `main`.
 
 ## Project Structure
 

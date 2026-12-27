@@ -4,6 +4,15 @@
   "description": "Minimalist serverless notepad and checklist that compresses the entire state into the URL hash using LZString.",
   "license": "MIT",
   "private": true,
+  "author": "KRISHNA KUMAR <kikku.me@gmail.com>",
+  "homepage": "https://kikku25.github.io/hashpad/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kikku25/hashpad.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kikku25/hashpad/issues"
+  },
   "scripts": {
     "test": "node --test tests/*.test.js",
     "start": "npx --yes serve ."
